@@ -1,0 +1,20 @@
+{
+  "name": "marvel-open-world",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Open-world city sandbox with 10 hero characters, dual-mode (local/online) multiplayer, packaged as an Android APK. Unofficial fan project.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "fetch-assets": "node scripts/fetch-assets.mjs",
+    "serve": "node scripts/serve.mjs",
+    "server": "node server/server.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.1"
+  },
+  "dependencies": {
+    "three": "^0.185.1",
+    "ws": "^8.21.0"
+  }
+}
