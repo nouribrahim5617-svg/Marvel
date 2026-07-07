@@ -1,8 +1,53 @@
 import * as THREE from 'three';
+import { SpriteAvatar } from './SpriteAvatar.js';
 
-// Low-poly humanoid built from primitives, tinted with each character's
-// palette. Cheap enough that a dozen remote players cost nothing on mobile.
+// Avatar factory. Characters render as directional sprite billboards cut
+// from the AI asset sheets (the real rendered characters); the primitive
+// block model remains only as a fallback for builds where the sprite assets
+// haven't been produced yet.
+const spriteSets = new Map(); // characterId -> {front,side,back} | null
+
+export async function initAvatars(assets, characters) {
+  await Promise.all(
+    characters.map(async (c) => {
+      spriteSets.set(c.id, await assets.loadSpriteSet(c.id));
+    })
+  );
+}
+
+export function hasSprites(characterId) {
+  return !!spriteSets.get(characterId);
+}
+
 export function buildAvatar(character) {
+  const set = spriteSets.get(character.id);
+  if (set) {
+    return new SpriteAvatar(set, { height: character.spriteHeight || 2.4 });
+  }
+  return buildBlockAvatar(character);
+}
+
+// Simple procedural run/idle animation driven by horizontal speed.
+export function animateAvatar(avatar, speed, dt, time) {
+  if (avatar.userData.isSprite) {
+    avatar.animate(speed, dt, time);
+    return;
+  }
+  const limbs = avatar.userData.limbs;
+  if (!limbs) return;
+  const swing = Math.min(speed / 8, 1.4) * Math.sin(time * 10);
+  limbs.armL.rotation.x = swing;
+  limbs.armR.rotation.x = -swing;
+  limbs.legL.rotation.x = -swing;
+  limbs.legR.rotation.x = swing;
+}
+
+// Per-frame view selection for sprite avatars (front/side/back toward camera).
+export function faceAvatar(avatar, camera, heading) {
+  if (avatar.userData.isSprite) avatar.faceCamera(camera, heading);
+}
+
+export function buildBlockAvatar(character) {
   const g = new THREE.Group();
   const { primary, secondary, accent } = character.colors;
   const matP = new THREE.MeshLambertMaterial({ color: primary });
@@ -36,15 +81,4 @@ export function buildAvatar(character) {
 
   g.userData.limbs = { armL, armR, legL, legR };
   return g;
-}
-
-// Simple procedural run/idle animation driven by horizontal speed.
-export function animateAvatar(avatar, speed, dt, time) {
-  const limbs = avatar.userData.limbs;
-  if (!limbs) return;
-  const swing = Math.min(speed / 8, 1.4) * Math.sin(time * 10);
-  limbs.armL.rotation.x = swing;
-  limbs.armR.rotation.x = -swing;
-  limbs.legL.rotation.x = -swing;
-  limbs.legR.rotation.x = swing;
 }

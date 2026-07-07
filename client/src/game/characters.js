@@ -42,7 +42,7 @@ export const CHARACTERS = [
     sheet: 'assets/characters/thor.jpg',
   },
   {
-    id: 'hulk', name: 'Hulk', codename: 'GAMMA BRUTE',
+    id: 'hulk', name: 'Hulk', codename: 'GAMMA BRUTE', spriteHeight: 3.1,
     colors: { primary: 0x3f9b3f, secondary: 0x5a3fa0, accent: 0xc7ff9e },
     stats: { health: 220, energy: 90, speed: 6.5, jump: 11 },
     core: { name: 'Gamma Smash', type: 'aoe', damage: 30, radius: 5, stun: 1.0, cost: 15, cooldown: 1.3, color: 0x8dff6a },

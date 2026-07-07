@@ -20,9 +20,14 @@ export class HUD {
         <button class="act ultimate" aria-label="${character.ultimate.name}">★</button>
       </div>
       <button class="upgrades-btn">UPGRADES</button>
+      <button class="rt-btn">RT: <b>OFF</b></button>
       <div class="net-status"></div>
+      <div class="wave-banner hidden"><div class="wave-title"></div><div class="wave-sub"></div></div>
+      <div class="toasts"></div>
+      <div class="key-hints">WASD move · mouse aim · L-click fire · Shift/E mobility · Q ultimate · Space jump · C descend</div>
     `;
     root.appendChild(this.el);
+    if (controls.isTouch) this.el.querySelector('.key-hints').classList.add('hidden');
 
     this.healthFill = this.el.querySelector('.health .fill');
     this.healthLabel = this.el.querySelector('.health span');
@@ -42,6 +47,31 @@ export class HUD {
 
   onUpgradesClick(fn) {
     this.el.querySelector('.upgrades-btn').addEventListener('click', fn);
+  }
+
+  onRTClick(fn) {
+    this.el.querySelector('.rt-btn').addEventListener('click', fn);
+  }
+
+  setRTState(on) {
+    this.el.querySelector('.rt-btn b').textContent = on ? 'ON' : 'OFF';
+  }
+
+  banner(title, sub = '') {
+    const b = this.el.querySelector('.wave-banner');
+    b.querySelector('.wave-title').textContent = title;
+    b.querySelector('.wave-sub').textContent = sub;
+    b.classList.remove('hidden');
+    clearTimeout(this._bannerT);
+    this._bannerT = setTimeout(() => b.classList.add('hidden'), 4000);
+  }
+
+  toast(text) {
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.textContent = text;
+    this.el.querySelector('.toasts').appendChild(t);
+    setTimeout(() => t.remove(), 3000);
   }
 
   setNetStatus(text) {

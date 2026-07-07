@@ -6,12 +6,15 @@
   "description": "Open-world city sandbox with 10 hero characters, dual-mode (local/online) multiplayer, packaged as an Android APK. Unofficial fan project.",
   "scripts": {
     "build": "node scripts/build.mjs",
+    "build:single": "node scripts/build-single.mjs",
+    "sprites": "node scripts/cut-sprites.mjs",
     "fetch-assets": "node scripts/fetch-assets.mjs",
     "serve": "node scripts/serve.mjs",
     "server": "node server/server.js"
   },
   "devDependencies": {
-    "esbuild": "^0.28.1"
+    "esbuild": "^0.28.1",
+    "pngjs": "^7.0.0"
   },
   "dependencies": {
     "three": "^0.185.1",

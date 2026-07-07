@@ -201,10 +201,10 @@ export class PlayerController extends CharacterBase {
       this.onGround = true;
     }
 
-    // face movement/aim direction
+    // face movement/aim direction (sprites billboard themselves per-frame)
     const hSpeed = Math.hypot(this.velocity.x, this.velocity.z);
     if (hSpeed > 0.5) this.heading = Math.atan2(this.velocity.x, this.velocity.z);
-    this.avatar.rotation.y = this.heading;
+    if (!this.avatar.userData.isSprite) this.avatar.rotation.y = this.heading;
     animateAvatar(this.avatar, this.flying ? 2 : hSpeed, dt, now);
 
     // ----- abilities ---------------------------------------------------------
@@ -311,9 +311,16 @@ export class RemotePlayer extends CharacterBase {
     const prev = this.position.clone();
     this.position.lerp(this.target.pos, Math.min(1, dt * 10));
     const speed = prev.distanceTo(this.position) / Math.max(dt, 1e-4);
-    let dh = this.target.heading - this.avatar.rotation.y;
-    dh = Math.atan2(Math.sin(dh), Math.cos(dh));
-    this.avatar.rotation.y += dh * Math.min(1, dt * 10);
+    if (this.avatar.userData.isSprite) {
+      let dh = this.target.heading - this.heading;
+      dh = Math.atan2(Math.sin(dh), Math.cos(dh));
+      this.heading += dh * Math.min(1, dt * 10);
+    } else {
+      let dh = this.target.heading - this.avatar.rotation.y;
+      dh = Math.atan2(Math.sin(dh), Math.cos(dh));
+      this.avatar.rotation.y += dh * Math.min(1, dt * 10);
+      this.heading = this.avatar.rotation.y;
+    }
     animateAvatar(this.avatar, speed, dt, this._time);
   }
 }

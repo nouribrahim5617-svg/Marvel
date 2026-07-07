@@ -1,8 +1,9 @@
 import { CHARACTERS } from '../game/characters.js';
 import { MAX_RANK } from '../game/Upgrades.js';
 
-// Full-screen DOM flows: main menu (solo / online), character select grid
-// backed by the Nano Banana 2 asset sheets, and the in-game upgrades panel.
+// Full-screen DOM flows: main menu (solo / online / ray tracing toggle),
+// character select grid showing the real rendered characters (front-view
+// cutouts from the AI sheets), and the in-game upgrades panel.
 export class Screens {
   constructor(root, assets, upgrades) {
     this.root = root;
@@ -10,17 +11,18 @@ export class Screens {
     this.upgrades = upgrades;
   }
 
-  mainMenu() {
+  mainMenu({ rtOn = false, onRT = () => {} } = {}) {
     return new Promise((resolve) => {
       const el = document.createElement('div');
       el.className = 'screen menu';
       el.innerHTML = `
         <h1>MARVEL<br>OPEN WORLD</h1>
-        <p class="sub">Unofficial fan project — 10 heroes, one city</p>
+        <p class="sub">Unofficial fan project — 10 heroes, 5 villains, one city</p>
         <div class="menu-buttons">
           <button class="primary solo">PLAY SOLO</button>
           <button class="online">PLAY ONLINE</button>
         </div>
+        <button class="rt-toggle">RAY TRACING: <b>${rtOn ? 'ON' : 'OFF'}</b></button>
         <div class="online-form hidden">
           <input class="name" maxlength="20" placeholder="Hero name" value="Hero">
           <input class="server" placeholder="ws://server:8080" value="">
@@ -34,6 +36,13 @@ export class Screens {
           localStorage.getItem('marvel-server') || 'ws://192.168.1.100:8080';
         el.querySelector('.name').value = localStorage.getItem('marvel-name') || 'Hero';
       } catch { /* no storage */ }
+
+      let rt = rtOn;
+      el.querySelector('.rt-toggle').addEventListener('click', () => {
+        rt = !rt;
+        onRT(rt);
+        el.querySelector('.rt-toggle b').textContent = rt ? 'ON' : 'OFF';
+      });
 
       el.querySelector('.solo').addEventListener('click', () => {
         el.remove();
@@ -60,18 +69,21 @@ export class Screens {
   }
 
   async characterSelect() {
-    return new Promise(async (resolve) => {
+    return new Promise((resolve) => {
       const el = document.createElement('div');
       el.className = 'screen select';
       el.innerHTML = `<h2>CHOOSE YOUR HERO</h2><div class="char-grid"></div>`;
       const grid = el.querySelector('.char-grid');
       this.root.appendChild(el);
 
+      const hex = (n) => '#' + n.toString(16).padStart(6, '0');
       for (const c of CHARACTERS) {
         const card = document.createElement('button');
         card.className = 'char-card';
         card.innerHTML = `
-          <div class="portrait"><div class="spinner"></div></div>
+          <div class="portrait" style="background:linear-gradient(160deg,${hex(c.colors.primary)}cc,${hex(c.colors.secondary)}cc)">
+            <div class="spinner"></div>
+          </div>
           <div class="char-name">${c.name}</div>
           <div class="char-abilities">
             <span>✦ ${c.core.name}</span>
@@ -83,11 +95,18 @@ export class Screens {
           el.remove();
           resolve(c);
         });
-        // async sheet load; never blocks the grid
-        this.assets.loadSheet(c).then(({ url }) => {
+        this.assets.loadPortrait(c).then(({ url, kind }) => {
           const p = card.querySelector('.portrait');
           p.innerHTML = '';
-          p.style.backgroundImage = `url('${url}')`;
+          if (kind === 'sprite') {
+            // real character cutout standing on the palette gradient
+            const img = document.createElement('img');
+            img.src = url;
+            img.className = 'portrait-figure';
+            p.appendChild(img);
+          } else {
+            p.style.background = `url('${url}') center/cover no-repeat`;
+          }
         });
       }
     });
@@ -100,7 +119,7 @@ export class Screens {
       const pts = this.upgrades.points(character.id);
       el.innerHTML = `
         <h2>${character.name} — UPGRADES</h2>
-        <p class="sub">◆ ${pts} points — collect orbs & destroy drones to earn more</p>
+        <p class="sub">◆ ${pts} points — collect orbs, destroy drones, defeat villains</p>
         <div class="upgrade-list"></div>
         <button class="primary close">RESUME</button>
       `;

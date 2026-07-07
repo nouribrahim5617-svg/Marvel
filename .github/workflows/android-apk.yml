@@ -33,18 +33,31 @@ jobs:
       - name: Fetch generated character sheets
         run: node scripts/fetch-assets.mjs
 
+      - name: Cut character sprites from the background-removed sheets
+        run: node scripts/cut-sprites.mjs
+
       - name: Commit fetched assets back to the branch
         run: |
-          git add client/assets/characters/*.jpg || true
+          git add client/assets/characters/*.jpg client/assets/cutouts client/assets/sprites 2>/dev/null || true
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"
-            git commit -m "Add generated character asset sheets [skip ci]"
+            git commit -m "Add generated character assets (sheets, cutouts, sprites) [skip ci]"
             git push
           fi
 
       - name: Bundle web client
         run: npm run build
+
+      - name: Build single-file desktop game (Edge)
+        run: npm run build:single
+
+      - name: Upload single-file game artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: marvel-open-world-html
+          path: dist/marvel-open-world.html
+          if-no-files-found: error
 
       - uses: actions/setup-java@v4
         with:

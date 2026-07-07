@@ -1,13 +1,37 @@
 # Marvel Open World (unofficial fan project)
 
-A stylized low-poly open-world city sandbox for Android featuring 10 hero
-characters, dual-mode networking (offline single-player + online multiplayer),
-chunk-streamed world loading, an ability/upgrade framework, and AI-generated
-character asset sheets (Google Nano Banana 2 via the Magnific AI MCP).
+An open-world city sandbox featuring 10 hero characters rendered as
+real AI-generated character sprites, 5 street villains with distinct AI,
+a toggleable ray-traced graphics mode (screen-space ray-marched reflections,
+bloom, dynamic shadows), dual-mode networking (offline single-player + online
+multiplayer), chunk-streamed world loading, and an ability/upgrade framework.
+Playable on desktop (Microsoft Edge — single HTML file) and Android (APK).
 
 > **Legal note:** This is a personal, non-commercial fan project. Marvel
 > characters are trademarks of Marvel Entertainment/Disney — do not distribute
 > this game publicly.
+
+## Play on your laptop (Microsoft Edge)
+
+1. Open the repo's **Actions** tab → latest *Build Android APK* run.
+2. Download the **marvel-open-world-html** artifact and unzip it.
+3. Double-click `marvel-open-world.html` — it opens in Edge and runs fully
+   offline (everything, including the character sprites, is embedded).
+
+Desktop controls: WASD move, click for pointer-lock mouse aim, left-click
+fire, Shift/E mobility, Q ultimate, Space jump, C descend, wheel zoom.
+Toggle **RAY TRACING** in the main menu or with the RT button in-game
+(wet-street reflections via screen-space ray marching, bloom, ACES tone
+mapping, dynamic sprite shadows).
+
+## Fighting in the streets
+
+Five villains patrol and ambush in escalating **crime waves**: Green Goblin
+(glider strafing runs + pumpkin bombs), Doctor Octopus (heavy tentacle
+brawler), Venom (telegraphed lunge grabs), Rhino (building-shaking charges —
+bait him into walls to stun him), and Loki (magic bolts, blink teleports,
+decoy doubles). Defeating villains and clearing waves earns upgrade points
+and heals you.
 
 ## Getting the APK
 

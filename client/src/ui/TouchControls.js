@@ -8,8 +8,10 @@ export class Controls {
     this.canvas = canvas;
     this.yaw = 0;
     this.pitch = 0.35;
+    this.zoom = 9;
     this.move = { x: 0, y: 0 };
     this.buttons = { jump: false, mobility: false, core: false, ultimate: false, descend: false };
+    this.mouse = { fire: false };
     this._pressedEdge = {};
     this._prev = {};
     this.isTouch = 'ontouchstart' in window;
@@ -31,13 +33,26 @@ export class Controls {
 
   _setupMouse() {
     let dragging = false;
-    this.canvas.addEventListener('mousedown', () => (dragging = true));
-    window.addEventListener('mouseup', () => (dragging = false));
+    this.canvas.addEventListener('mousedown', (e) => {
+      if (document.pointerLockElement === this.canvas) {
+        // in pointer lock the left button fires the core ability
+        if (e.button === 0) this.mouse.fire = true;
+      } else {
+        dragging = true;
+      }
+    });
+    window.addEventListener('mouseup', (e) => {
+      dragging = false;
+      if (e.button === 0) this.mouse.fire = false;
+    });
     window.addEventListener('mousemove', (e) => {
       if (!dragging && document.pointerLockElement !== this.canvas) return;
       this.yaw -= e.movementX * 0.004;
       this.pitch = Math.max(-0.4, Math.min(1.2, this.pitch + e.movementY * 0.004));
     });
+    window.addEventListener('wheel', (e) => {
+      this.zoom = Math.max(5, Math.min(18, this.zoom + Math.sign(e.deltaY) * 0.8));
+    }, { passive: true });
     this.canvas.addEventListener('click', () => {
       if (!this.isTouch) this.canvas.requestPointerLock?.();
     });
@@ -170,7 +185,7 @@ export class Controls {
     const held = {
       jump: this.buttons.jump || !!k.Space,
       mobility: this.buttons.mobility || !!k.ShiftLeft || !!k.KeyE,
-      core: this.buttons.core || !!k.KeyF || !!k.Mouse0,
+      core: this.buttons.core || !!k.KeyF || this.mouse.fire,
       ultimate: this.buttons.ultimate || !!k.KeyQ,
       descend: this.buttons.descend || !!k.ControlLeft || !!k.KeyC,
     };
